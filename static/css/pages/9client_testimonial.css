@@ -7,10 +7,12 @@
   position: relative;
   height: 100vh;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   text-align: center;
+  padding-bottom: 130px;
   overflow: hidden;
+  background: #0a0a0a;
 }
 
 .stories-hero__bg {
@@ -19,9 +21,9 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-image: url('/static/images/UI/success_bg.png');
+  background-image: url('/static/images/UI/client_head.png');
   background-size: cover;
-  background-position: center;
+  background-position: center 25%;
   background-repeat: no-repeat;
   z-index: 0;
 }
@@ -30,8 +32,14 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.35) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 10, 10, 0.05) 0%,
+    rgba(10, 10, 10, 0.05) 35%,
+    rgba(10, 10, 10, 0.3) 55%,
+    rgba(10, 10, 10, 0.85) 85%,
+    #0a0a0a 100%
+  );
 }
 
 .stories-hero .container {
@@ -41,26 +49,27 @@
 
 .stories-hero .hero-eyebrow {
   justify-content: center;
-  font-size: 16px;
+  font-size: 13px;
+  letter-spacing: 4px;
 }
 
 .stories-hero__title {
   font-family: var(--font-display);
-  font-size: clamp(4.5rem, 11vw, 9rem);
+  font-size: clamp(3rem, 7vw, 6rem);
   font-weight: 900;
-  letter-spacing: -1px;
   text-transform: uppercase;
   color: var(--white);
-  line-height: 0.9;
-  margin: 16px 0 24px;
+  line-height: 0.95;
+  margin: 14px 0 18px;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
 }
 
 .stories-hero__sub {
-  max-width: 650px;
+  max-width: 680px;
   margin: 0 auto;
-    color: rgba(255, 255, 255, 0.55);
-  font-size: 18px;
-  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 17px;
+  line-height: 1.7;
 }
 
 /* Transformation grid */
@@ -203,5 +212,25 @@
     transition: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .stories-hero {
+    height: 75svh;
+    padding-bottom: 35px;
+  }
+
+  .stories-hero__bg {
+    background-position: center top;
+  }
+
+  .stories-hero__title {
+    font-size: clamp(2.5rem, 10vw, 4rem);
+  }
+
+  .stories-hero__sub {
+    font-size: 14px;
+    padding: 0 15px;
   }
 }
