@@ -1,14 +1,48 @@
 {% extends "0base.html" %}
+
 {% block title %}Milo Fitness{% endblock %}
 
+{% block extra_css %}
 
+<script>
+(function () {
+  if (!window.matchMedia(
+    "(min-width: 950px) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+  ).matches) return;
 
+  document.documentElement.classList.add(
+    "milo-cinematic-pending"
+  );
+
+  window.__miloIntroExpired = false;
+
+  window.__miloIntroTimer = setTimeout(function () {
+    window.__miloIntroExpired = true;
+
+    document.documentElement.classList.remove(
+      "milo-cinematic-pending"
+    );
+  }, 6000);
+})();
+</script>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/pages/home-interactive.css') }}">
+
+{% endblock extra_css %}
 {% block content %}
+
 <!-- ========== HERO ========== -->
 <section class="hero" id="hero">
   <div class="hero-overlay"></div>
   <div class="hero-bg"></div>
 
+  <div class="hero-opening">
+    <button type="button" class="hero-opening__scroll">
+      Scroll
+    </button>
+  </div>
+  
   <div class="hero-content">
     <p class="hero-eyebrow">Transform your Physique. Reach Your Full Potential</p>
     <h1 class="hero-title">
@@ -31,7 +65,7 @@
 <section class="stats-strip">
   <div class="stats-container">
     <div class="stat-item">
-      <span class="stat-num">50+</span></span>
+      <span class="stat-num">50+</span>
       <span class="stat-label">Clients Transformed</span>
     </div>
     <div class="stat-divider"></div>
@@ -204,6 +238,15 @@
   </div>
 </section>
 
-{% endblock %}
 
+{% endblock content %}
 
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+
+<script src="{{ url_for('static', filename='js/home-interactive.js') }}"></script>
+
+{% endblock extra_js %}

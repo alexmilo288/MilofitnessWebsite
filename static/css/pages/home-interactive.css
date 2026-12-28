@@ -1,0 +1,238 @@
+/* MILO FITNESS — grounded cinematic opening */
+#hero { isolation: isolate; }
+
+/* First paint deliberately shows the same clean brand composition as the
+   interactive introduction. No original photograph flashes on load. */
+html.milo-cinematic-pending #hero {
+  background: #0c0c0c;
+}
+html.milo-cinematic-pending #hero .hero-bg {
+  visibility: hidden;
+}
+html.milo-cinematic-pending #hero .hero-content {
+  transform: scale(.88);
+  transform-origin: left center;
+}
+
+#hero.cinematic-ready .hero-bg { overflow: hidden; }
+#hero.cinematic-ready .hero-overlay { z-index: 1; pointer-events: none; }
+#hero .cinematic-clean,
+#hero .cinematic-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#hero .cinematic-clean {
+  object-fit: cover;
+  object-position: center;
+  mask-image: radial-gradient(ellipse 20% 25% at 73% 71%, #000 76%, transparent 100%);
+}
+#hero .cinematic-canvas { display: block; z-index: 1; }
+#hero .cinematic-hand-mask {
+  z-index: 2;
+  mask-image: radial-gradient(ellipse 2.25% 3.8% at 69.2% 68.3%, #000 72%, transparent 100%),
+              radial-gradient(ellipse 2.3% 4% at 73% 69.2%, #000 72%, transparent 100%);
+}
+/* Hide the athlete initially but preserve the photographed floor. */
+#hero .cinematic-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(12,12,12,1) 0%,
+    rgba(12,12,12,.99) 45%,
+    rgba(12,12,12,.94) 64%,
+    rgba(12,12,12,.65) 79%,
+    rgba(12,12,12,.08) 100%
+  );
+}
+/* Contact shadow below the real-time object: it stays on the floor. */
+#hero .cinematic-floor-shadow {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  transform: translate(-50%,-50%) rotate(4deg);
+  background: radial-gradient(ellipse, rgba(0,0,0,.95) 0%, rgba(0,0,0,.65) 40%, transparent 72%);
+  filter: blur(4px);
+}
+
+html.milo-cinematic-pending #hero .hero-content,
+html.milo-cinematic-pending #hero .hero-eyebrow,
+html.milo-cinematic-pending #hero .title-line,
+html.milo-cinematic-pending #hero .hero-tagline,
+html.milo-cinematic-pending #hero .hero-cta,
+html.milo-cinematic-pending #hero .hero-scroll-hint,
+#hero.cinematic-ready .hero-content,
+#hero.cinematic-ready .hero-eyebrow,
+#hero.cinematic-ready .title-line,
+#hero.cinematic-ready .hero-tagline,
+#hero.cinematic-ready .hero-cta,
+#hero.cinematic-ready .hero-scroll-hint { animation: none !important; }
+
+#hero.cinematic-ready .hero-scroll-hint,
+html.milo-cinematic-pending #hero .hero-scroll-hint {
+  transform: translateX(-50%);
+}
+#hero.cinematic-ready::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 10%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(12,12,12,.55));
+}
+#hero .cinematic-skip {
+  position: absolute;
+  right: 24px;
+  bottom: 28px;
+  z-index: 5;
+  color: rgba(255,255,255,.75);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+#hero .cinematic-skip:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+@media (min-width: 950px) and (pointer: fine) {
+  .stats-strip {
+    background: #0c0c0c;
+    border-top: 1px solid rgba(255,255,255,.10);
+  }
+  .stats-strip .stat-num { color: var(--blue); }
+  .stats-strip .stat-label { color: rgba(255,255,255,.72); }
+  .stats-strip .stat-divider { background: rgba(255,255,255,.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hero *, #hero *::before, #hero *::after { animation-duration: .01ms !important; }
+}
+
+/* V4: two deliberately composed views, not a dimmed copy of the homepage. */
+#hero .hero-opening {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--nav-h) + 9%);
+  left: 0;
+  right: 0;
+  width: 100%;
+  padding: 0 24px;
+  text-align: center;
+  pointer-events: none;
+}
+html.milo-cinematic-pending #hero .hero-opening,
+#hero.cinematic-ready .hero-opening {
+  display: block;
+}
+#hero .hero-opening__title {
+  font-family: var(--font-display);
+  font-size: clamp(4.2rem, 10vw, 12rem);
+  line-height: .9;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  color: var(--white, #fff);
+  margin: 0 0 20px;
+}
+#hero .hero-opening__title span { color: var(--blue); }
+#hero .hero-opening__subtitle {
+  font-family: var(--font-cond);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-size: clamp(11px, 1.15vw, 16px);
+  color: rgba(255,255,255,.68);
+}
+html.milo-cinematic-pending #hero .hero-content {
+  visibility: hidden;
+  transform: none;
+}
+html.milo-cinematic-pending #hero {
+  background: linear-gradient(#101010 0%, #0d0d0d 68%, #151515 68%, #090909 100%);
+}
+#hero .cinematic-veil {
+  /* Fully opaque studio; the athlete isn't visible as a ghost at the start. */
+  background:
+    linear-gradient(180deg, #101010 0%, #0d0d0d 67.8%,
+      #242424 68%, #171717 68.3%, #0a0a0a 100%);
+  mask-image: linear-gradient(#000,#000);
+}
+#hero .cinematic-handoff-shade {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  transform: translate(-50%,-50%);
+  background: radial-gradient(ellipse,
+    rgba(0,0,0,.98) 0%, rgba(0,0,0,.91) 34%,
+    rgba(0,0,0,.75) 47%, transparent 73%);
+}
+/* Remove the unrelated global cursor halo from the homepage only. */
+body:has(#hero .hero-opening) #cursorGlow,
+body:has(#hero .hero-opening) #cursorDot {
+  display: none !important;
+}
+
+/* V5: black opening frame, one clear instruction, no branding until scroll. */
+html.milo-cinematic-pending #hero,
+#hero.cinematic-ready {
+  background: #000;
+}
+html.milo-cinematic-pending:has(#hero .hero-opening) #navbar {
+  visibility: hidden;
+}
+html.milo-cinematic-pending #hero .hero-scroll-hint {
+  visibility: hidden;
+}
+#hero .hero-opening {
+  inset: 0;
+  padding: 0;
+  place-items: center;
+}
+html.milo-cinematic-pending #hero .hero-opening,
+#hero.cinematic-ready .hero-opening {
+  display: grid;
+}
+#hero .hero-opening__scroll {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 22px;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font-family: var(--font-cond);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .38em;
+  text-transform: uppercase;
+}
+#hero .hero-opening__scroll::after {
+  content: '';
+  display: block;
+  height: 28px;
+  width: 1px;
+  background: linear-gradient(#fff,transparent);
+  margin: 16px auto 0;
+}
+#hero .hero-opening__scroll:focus-visible {
+  outline: 1px solid var(--blue);
+  outline-offset: 5px;
+}
+/* The studio floor only becomes visible when the weight starts falling. */
+#hero .cinematic-veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: calc(1 - var(--studio-light, 0));
+}
