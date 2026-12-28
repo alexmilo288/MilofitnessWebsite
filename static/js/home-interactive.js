@@ -195,11 +195,103 @@
         draw(current);
       }
 
+      // Pace only the pinned introduction. Native scrolling elsewhere is unchanged.
+      // A full queued intro traversal takes at least this long.
+      const INTRO_MIN_MS = 2800;
+      let paceTarget = null, paceFrame = 0, paceTime = 0, paceWritten = null, pacePosition = 0;
+      const getTrigger = () => timeline?.scrollTrigger;
+      const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+
+      function stopPace() {
+        if (paceFrame) cancelAnimationFrame(paceFrame);
+        paceFrame = 0;
+        paceTarget = null;
+        paceWritten = null;
+      }
+
+      function tickPace(now) {
+        paceFrame = 0;
+        const trigger = getTrigger();
+        if (!active || !trigger || paceTarget === null) return stopPace();
+
+        const y = window.scrollY;
+        // Respect deliberate native scrolling (scrollbar dragging, Home/End).
+        if (paceWritten !== null && Math.abs(y - paceWritten) > 4) return stopPace();
+        const target = clamp(paceTarget, trigger.start, trigger.end);
+        const remaining = target - pacePosition;
+        const dt = clamp(now - paceTime, 1, 48);
+        paceTime = now;
+        const maxStep = Math.max(.1, (trigger.end - trigger.start) * dt / INTRO_MIN_MS);
+        const next = Math.abs(remaining) <= maxStep
+          ? target
+          : pacePosition + Math.sign(remaining) * maxStep;
+        pacePosition = next;
+        window.scrollTo({top: next, behavior:'instant'});
+        paceWritten = window.scrollY;
+        ScrollTrigger.update();
+        if (Math.abs(target - pacePosition) < .01) return stopPace();
+        paceFrame = requestAnimationFrame(tickPace);
+      }
+
+      function paceTo(target) {
+        const trigger = getTrigger();
+        if (!active || !trigger) return;
+        paceTarget = clamp(target, trigger.start, trigger.end);
+        if (!paceFrame) {
+          paceTime = performance.now();
+          paceWritten = window.scrollY;
+          pacePosition = paceWritten;
+          paceFrame = requestAnimationFrame(tickPace);
+        }
+      }
+
+      function routeScroll(delta) {
+        const trigger = getTrigger();
+        if (!active || !trigger || !delta) return false;
+        const y = window.scrollY;
+        if (y < trigger.start - 2 || y > trigger.end + 2) return false;
+        // Release the page at the start and end of the cinematic section.
+        if ((delta > 0 && y >= trigger.end - 1) ||
+            (delta < 0 && y <= trigger.start + 1)) {
+          stopPace();
+          return false;
+        }
+        // Continue toward a queued destination; reversing cancels that queue.
+        const sameDirection = paceTarget !== null &&
+          Math.sign(paceTarget - y) === Math.sign(delta);
+        paceTo((sameDirection ? paceTarget : y) + delta);
+        return true;
+      }
+
+      function onWheel(event) {
+        // Never interfere with browser zoom, horizontal gestures or noncancelable input.
+        if (!event.cancelable || event.ctrlKey || event.shiftKey ||
+            Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+        if (routeScroll(event.deltaY * unit)) event.preventDefault();
+      }
+
+      function onKey(event) {
+        if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.target instanceof Element &&
+            event.target.closest('a, button, input, textarea, select, [contenteditable="true"]')) return;
+        const distances = {
+          ArrowDown: 80, ArrowUp: -80,
+          PageDown: window.innerHeight * .85, PageUp: -window.innerHeight * .85,
+          ' ': window.innerHeight * .85 * (event.shiftKey ? -1 : 1)
+        };
+        if (Object.prototype.hasOwnProperty.call(distances, event.key) &&
+            routeScroll(distances[event.key])) event.preventDefault();
+      }
+
       let tornDown = false;
       cleanup = () => {
         if (tornDown) return;
         tornDown = true;
         active = false;
+        stopPace();
+        window.removeEventListener('wheel', onWheel);
+        window.removeEventListener('keydown', onKey);
         if (timeline) { timeline.scrollTrigger?.kill(true); timeline.kill(); }
         observer?.disconnect(); skip?.remove();
         hero.classList.remove('cinematic-ready');
@@ -217,7 +309,7 @@
       function advance() {
         if (!timeline?.scrollTrigger) return;
         const trigger = timeline.scrollTrigger;
-        window.scrollTo({top: trigger.start + (trigger.end - trigger.start) * .29, behavior:'smooth'});
+        paceTo(trigger.start + (trigger.end - trigger.start) * .29);
       }
       hero.classList.add('cinematic-ready');
       active = true;
@@ -240,7 +332,7 @@
       observer = new ResizeObserver(resize); observer.observe(photo);
       const state = { progress: 0 };
       timeline = gsap.timeline({ scrollTrigger: {
-        trigger: hero, start:'top top', end: '+=135%', pin: true, scrub: .6,
+        trigger: hero, start:'top top', end: '+=220%', pin: true, scrub: true,
         invalidateOnRefresh:true
       }});
       timeline.to(state, { progress:1, duration:1, ease:'none', onUpdate: () => draw(state.progress) }, 0);
@@ -249,12 +341,14 @@
       timeline.to(content,{ autoAlpha:1, x:0, duration:.27, ease:'power1.out' },.55);
       if (hint) timeline.to(hint,{autoAlpha:0,duration:.18},.70);
       skip = document.createElement('button'); skip.type='button'; skip.className='cinematic-skip'; skip.textContent='Skip intro';
-      skip.addEventListener('click', () => { window.scrollTo({ top:timeline.scrollTrigger.end + 1, behavior:'instant' }); });
+      skip.addEventListener('click', () => { stopPace(); window.scrollTo({ top:timeline.scrollTrigger.end + 1, behavior:'instant' }); ScrollTrigger.update(); });
       hero.append(skip);
       gsap.set(skip,{autoAlpha:0});
       timeline.to(skip,{autoAlpha:1,duration:.12},.09);
       timeline.to(skip,{autoAlpha:0,duration:.12},.88);
       ScrollTrigger.refresh();
+      window.addEventListener('wheel', onWheel, {passive:false});
+      window.addEventListener('keydown', onKey);
       releasePending();
     }
   });
